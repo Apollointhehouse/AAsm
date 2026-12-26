@@ -2,11 +2,11 @@ package dev.apollointhehouse.execution
 
 import dev.apollointhehouse.asm.Address
 
-data class Memory(private val memory: Array<Short> = Array(256) { 0 }) {
+data class Memory(private val memory: Array<UByte> = Array(32) { 0u }) {
 
-    fun load(address: Address.Raw): Short = memory[address.value.toUShort().toInt()]
-    fun store(address: Address.Raw, value: Short): Address.Raw {
-        memory[address.value.toUShort().toInt()] = value
+    fun load(address: Address.Raw): UByte = memory[address.value.toInt()]
+    fun store(address: Address.Raw, value: UByte): Address.Raw {
+        memory[address.value.toInt()] = value
         return address
     }
 

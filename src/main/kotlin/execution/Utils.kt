@@ -6,9 +6,7 @@ import dev.apollointhehouse.toBinString
 
 object Utils {
     fun execute(instructions: List<Instruction.Raw>, debug: Boolean = false) {
-        val memory = Memory(
-            memory =  Array(4096) { 0 }
-        )
+        val memory = Memory()
 
         println("Instructions:")
         println(instructions)
@@ -24,8 +22,8 @@ object Utils {
 
         println("Writing instructions to memory:")
         instructions.forEachIndexed { ptr, (bin) ->
-            println("${":%04d".format(ptr)} : ${bin.toUShort().toInt().toBinString(16)} | ${bin.toUShort().toInt().toHexString(hexFormat)}")
-            memory.store(Address.Raw(ptr.toShort()), bin)
+            println("${":%04d".format(ptr)} : ${bin.toBinString(1)} | ${bin.toHexString(hexFormat)}")
+            memory.store(Address.Raw(ptr.toUByte()), bin)
         }
         println()
 
@@ -42,5 +40,9 @@ object Utils {
 
         println()
         println("Execution Completed!")
+
+        println()
+        println("Memory:")
+        print(memory.toString())
     }
 }

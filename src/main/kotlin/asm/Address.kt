@@ -1,16 +1,18 @@
 package dev.apollointhehouse.asm
 
 sealed interface Address {
-    data class Raw(val value: Short) : Address {
+    data class Raw(val value: UByte) : Address {
         override fun resolve(symbolTable: Map<String, Raw>): Raw =
             this
 
+        fun binary(): String = value.toString(2).padStart(3, '0').uppercase()
+
         override fun toString(): String {
-            return "Raw(value=${value.toUShort().toInt().toString(16).padStart(3, '0').uppercase()})"
+            return "Raw(value=${binary()})"
         }
 
-        operator fun plus(other: Short) = Raw((value + other).toShort())
-        operator fun plus(other: Raw) = Raw((value + other.value).toShort())
+        operator fun plus(other: UByte) = Raw((value + other).toUByte())
+        operator fun plus(other: Raw) = Raw((value + other.value).toUByte())
     }
     data class Named(val name: String) : Address {
         override fun resolve(symbolTable: Map<String, Raw>): Raw =

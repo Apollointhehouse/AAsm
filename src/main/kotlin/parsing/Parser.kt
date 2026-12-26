@@ -36,12 +36,15 @@ class Parser {
                 .filter { it.isNotEmpty() }
 
             if (line.contains(":")) {
-                symbolTable[values[0]] = Address.Raw(index.toShort())
+                symbolTable[values[0]] = Address.Raw(index.toUByte())
             }
         }
         println()
         println("Symbol Table:")
         println(symbolTable)
+
+        println()
+        println("Opcodes:")
 
         val result = instructions.mapIndexed { index, line ->
             val values = line
@@ -60,32 +63,34 @@ class Parser {
                 val data = values[start]
 
                 try {
-                    return@mapIndexed Instruction.Raw(data.hexToShort())
+                    return@mapIndexed Instruction.Raw(data.hexToByte().toUByte())
                 } catch (_: Exception) {
                     throw IllegalStateException("Failed to parse hex at lineL $index}")
                 }
             }
 
-            var opCode = OpCode.LOAD
+            var opCode = OpCode.LOD
 
             if (values.size > start) {
                 val value = values[start]
                 opCode = OpCode.from(value)
                     ?: try {
-                        OpCode.from(value.hexToShort().toInt())!!
+                        OpCode.from(value.hexToByte().toUByte())!!
                     } catch (_: Exception) {
                         throw IllegalStateException("No OP code found at line: $index")
                     }
 
+                println(opCode)
+
                 start++
             }
 
-            var addr: Address = Address.Raw(0)
+            var addr: Address = Address.Raw(0u)
 
             if (values.size > start) {
                 val value = values[start]
                 addr = value
-                    .toShortOrNull()
+                    .toUByteOrNull()
                     ?.let { Address.Raw(it) }
                     ?: Address.Named(value)
             }

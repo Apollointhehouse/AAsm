@@ -8,9 +8,9 @@ import java.io.DataOutputStream
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import kotlin.collections.plusAssign
-import kotlin.io.path.Path
+
 import kotlin.io.path.createFile
-import kotlin.io.path.div
+
 import kotlin.io.path.exists
 import kotlin.io.path.inputStream
 import kotlin.io.path.nameWithoutExtension
@@ -24,28 +24,26 @@ object IO {
             val size = f.readUnsignedShort()
 
             repeat(size) {
-                instructions += Instruction.Raw(f.readUnsignedShort().toShort())
+                instructions += Instruction.Raw(f.readByte().toUByte())
             }
         }
 
         return instructions
     }
 
-    @OptIn(ExperimentalUnsignedTypes::class)
     fun writeAAEXE(
         instructions: List<Instruction.Raw>,
         output: Path,
     ) {
-        val parent = output.parent
         val name = output.nameWithoutExtension
+        val file = output.resolveSibling("$name.aaexe")
 
-        val file = parent / Path("$name.aaexe")
         if (!file.exists()) file.createFile()
 
         DataOutputStream(file.outputStream(StandardOpenOption.TRUNCATE_EXISTING)).use {
             it.writeShort(instructions.size)
             for ((bin) in instructions) {
-                it.writeShort(bin.toInt())
+                it.writeByte(bin.toInt())
             }
         }
     }
@@ -54,26 +52,24 @@ object IO {
         instructions: List<Instruction.Raw>,
         output: Path
     ) {
-        val parent = output.parent
         val name = output.nameWithoutExtension
-
-        val file = parent / Path("$name.aasm")
+        val file = output.resolveSibling("$name.aasm")
         if (!file.exists()) file.createFile()
 
         println("Decoding Instructions:")
         println()
         val decoded = instructions
-            .map { decode(it.bin.toInt()) }
+            .map { decode(it.bin) }
             .joinToString("\n") { (opcode, addr) -> "${opcode.name} ${addr.value}" }
 
         println(decoded)
         file.writeText(decoded)
     }
 
-    private fun decode(data: Int): Pair<OpCode, Address.Raw> {
-        val opCodeValue = data and 0xF000
-        val opCode = OpCode.entries.find { it.code == opCodeValue } ?: throw IllegalStateException("Unknown OpCode: $opCodeValue")
-        val addr   = Address.Raw((data and 0x0FFF).toShort())
+    private fun decode(data: UByte): Pair<OpCode, Address.Raw> {
+        val opCodeValue = data and 0b00000_111.toUByte()
+        val opCode = OpCode.from(opCodeValue) ?: throw IllegalStateException("Unknown OpCode: $opCodeValue")
+        val addr = Address.Raw(((data.toInt() and 0b11111111) ushr 3).toUByte())
 
         return opCode to addr
     }
