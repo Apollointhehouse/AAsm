@@ -9,10 +9,10 @@ class Linker(val parsed: List<ASM>) {
         var p = 0
         val combined = mutableMapOf<String, Address.Raw>()
 
-        for (asm in parsed) {
-            val symbolTable = asm.symbolTable.mapValues { (_, address) -> Address.Raw((address.value + p.toUByte()).toUByte()) }
-            combined.putAll(symbolTable)
-            p += asm.instructions.size
+        for ((instructions, symbolTable) in parsed) {
+            val remapped = symbolTable.mapValues { (_, address) -> Address.Raw((address.value + p.toUByte()).toUByte()) }
+            combined.putAll(remapped)
+            p += instructions.size
         }
 
         println()
@@ -25,15 +25,15 @@ class Linker(val parsed: List<ASM>) {
             when (instr) {
                 is Instruction.Raw -> instr
                 is Instruction.Parsed -> {
-                    Instruction.Raw((instr.opCode.code + (instr.addr.resolve(combined).value ushl 3)).toUByte())
+                    Instruction.Raw(instr.opCode, instr.addr.resolve(combined))
                 }
             }
         }
 
         println()
         println("Raw Instructions:")
-        for (intr in raw) {
-            println(intr)
+        for (instr in raw) {
+            println(instr)
         }
 
         return raw

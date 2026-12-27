@@ -18,9 +18,6 @@ enum class OpCode(val code: UByte) {
         fun from(name: String): OpCode? =
             entries.find { it.name == name }
 
-        fun from(code: Int): OpCode? =
-            entries.find { it.code == code.toUByte() }
-
         fun from(code: UByte): OpCode? =
             entries.find { it.code == code }
     }

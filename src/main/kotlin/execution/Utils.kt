@@ -16,13 +16,13 @@ object Utils {
             upperCase = true
             number {
                 removeLeadingZeros = true
-                minLength = 4
+                minLength = 2
             }
         }
 
         println("Writing instructions to memory:")
         instructions.forEachIndexed { ptr, (bin) ->
-            println("${":%04d".format(ptr)} : ${bin.toBinString(1)} | ${bin.toHexString(hexFormat)}")
+            println("${"%02d".format(ptr)} : ${bin.toBinString(8)} | ${bin.toHexString(hexFormat)}")
             memory.store(Address.Raw(ptr.toUByte()), bin)
         }
         println()

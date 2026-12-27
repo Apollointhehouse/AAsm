@@ -1,8 +1,6 @@
 package dev.apollointhehouse.parsing
 
-import dev.apollointhehouse.asm.Address
 import dev.apollointhehouse.asm.Instruction
-import dev.apollointhehouse.asm.OpCode
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.nio.file.Path
@@ -59,18 +57,10 @@ object IO {
         println("Decoding Instructions:")
         println()
         val decoded = instructions
-            .map { decode(it.bin) }
+            .map { it.decode() }
             .joinToString("\n") { (opcode, addr) -> "${opcode.name} ${addr.value}" }
 
         println(decoded)
         file.writeText(decoded)
-    }
-
-    private fun decode(data: UByte): Pair<OpCode, Address.Raw> {
-        val opCodeValue = data and 0b00000_111.toUByte()
-        val opCode = OpCode.from(opCodeValue) ?: throw IllegalStateException("Unknown OpCode: $opCodeValue")
-        val addr = Address.Raw(((data.toInt() and 0b11111111) ushr 3).toUByte())
-
-        return opCode to addr
     }
 }

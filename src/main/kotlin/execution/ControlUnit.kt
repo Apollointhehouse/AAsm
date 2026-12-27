@@ -1,6 +1,7 @@
 package dev.apollointhehouse.execution
 
 import dev.apollointhehouse.asm.Address
+import dev.apollointhehouse.asm.Instruction
 import dev.apollointhehouse.asm.OpCode
 import dev.apollointhehouse.asm.OpCode.*
 
@@ -21,8 +22,8 @@ class ControlUnit(
     private var cRegister: Int = 0
 
     fun clock() {
-        val data  = fetch()
-        val (opCode, addr) = decode(data)
+        val data = fetch()
+        val (opCode, addr) = data.decode()
 
         if (debug) println("OP: $opCode, ADDR: ${addr.binary()}, REG: ${register.toHexString(hexFormatReg)}")
 
@@ -31,16 +32,8 @@ class ControlUnit(
         programCounter.clock()
     }
 
-    private fun fetch(): UByte {
-        return programCounter.load()
-    }
-
-    private fun decode(data: UByte): Pair<OpCode, Address.Raw> {
-        val opCodeValue = data and 0b00000_111.toUByte()
-        val opCode = OpCode.from(opCodeValue) ?: throw IllegalStateException("Unknown OpCode: $opCodeValue")
-        val addr = Address.Raw(((data.toInt() and 0b11111111) ushr 3).toUByte())
-
-        return opCode to addr
+    private fun fetch(): Instruction.Raw {
+        return Instruction.Raw(programCounter.load())
     }
 
     private fun execute(opCode: OpCode, addr: Address.Raw) {
