@@ -19,7 +19,7 @@ object IO {
     fun readAAEXE(input: Path): List<Instruction.Raw> {
         val instructions = mutableListOf<Instruction.Raw>()
         DataInputStream(input.inputStream()).use { f ->
-            val size = f.readUnsignedShort()
+            val size = f.readUnsignedByte()
 
             repeat(size) {
                 instructions += Instruction.Raw(f.readByte().toUByte())
@@ -39,7 +39,7 @@ object IO {
         if (!file.exists()) file.createFile()
 
         DataOutputStream(file.outputStream(StandardOpenOption.TRUNCATE_EXISTING)).use {
-            it.writeShort(instructions.size)
+            it.writeByte(instructions.size)
             for ((bin) in instructions) {
                 it.writeByte(bin.toInt())
             }
